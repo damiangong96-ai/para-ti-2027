@@ -5,7 +5,7 @@
 (async()=>{const t=document.getElementById('t'),h=location.hash.slice(1);
 if(!h){t.textContent='A este enlace le falta el final. Ábrelo completo, tal como te lo mandaron.';return}
 try{const k=Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-const r=await fetch('carta.bin');if(!r.ok)throw 0;const n=+r.headers.get('content-length')||0;let b;
+const r=await fetch('carta.bin',{cache:'no-cache'});if(!r.ok)throw 0;const n=+r.headers.get('content-length')||0;let b;
 if(r.body&&n){const l=r.body.getReader(),a=[];let g=0;for(;;){const{done,value}=await l.read();if(done)break;a.push(value);g+=value.length;t.textContent='Llegando… '+Math.min(99,Math.round(g/n*100))+' %'}b=new Uint8Array(g);let o=0;for(const x of a){b.set(x,o);o+=x.length}}else b=new Uint8Array(await r.arrayBuffer());
 const c=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']),d=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},c,b.slice(12)));
 document.open();document.write(d);document.close()}catch(e){t.textContent='No se ha podido abrir. Recarga la página y comprueba que el enlace está completo.'}})()
